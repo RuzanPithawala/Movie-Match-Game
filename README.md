@@ -40,7 +40,7 @@ npm install
 
 # Add your TMDB API key
 # Create .env.local and add:
-NEXT_PUBLIC_TMDB_API_KEY=your_api_key_here
+TMDB_API_KEY=your_api_key_here
 
 # Run development server
 npm run dev
