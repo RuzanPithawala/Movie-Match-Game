@@ -1,19 +1,21 @@
 'use client';
 
 import { motion, PanInfo } from 'framer-motion';
+import { Direction } from '@/lib/matchCalculator';
 import { Movie, getImageUrl } from '@/lib/tmdb';
 import { Heart, X } from 'lucide-react';
 import { useState } from 'react';
 
 interface MovieCardProps {
   movie: Movie;
-  onSwipe: (direction: 'left' | 'right') => void;
+  onSwipe: (direction: Direction) => void;
   isTopCard: boolean;
+  exiting: Direction | null;
   style?: React.CSSProperties;
 }
 
-export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCardProps) {
-  const [exitX, setExitX] = useState(0);
+export default function MovieCard({ movie, onSwipe, isTopCard, exiting, style }: MovieCardProps) {
+  const exitX = exiting === null ? 0 : exiting === 'right' ? 1000 : -1000;
   const [dragOffset, setDragOffset] = useState(0);
 
   const handleDrag = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -22,13 +24,9 @@ export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCar
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.x > 100) {
-      // Swiped right
-      setExitX(1000);
-      setTimeout(() => onSwipe('right'), 200);
+      onSwipe('right');
     } else if (info.offset.x < -100) {
-      // Swiped left
-      setExitX(-1000);
-      setTimeout(() => onSwipe('left'), 200);
+      onSwipe('left');
     }
     setDragOffset(0);
   };
@@ -80,7 +78,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCar
 
       {/* Draggable Card */}
       <motion.div
-        drag
+        drag={isTopCard && !exiting}
         dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
         dragElastic={1}
         onDrag={handleDrag}

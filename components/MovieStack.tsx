@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Movie } from '@/lib/tmdb';
 import MovieCard from './MovieCard';
 import { Heart, X } from 'lucide-react';
-import { generateMockUserPreferences, calculateMatchPercentage, User } from '@/lib/matchCalculator';
+import { generateMockUserPreferences, calculateMatchPercentage, rate, Direction, Ratings, User } from '@/lib/matchCalculator';
 
 interface MovieStackProps {
   initialMovies: Movie[];
@@ -12,29 +12,27 @@ interface MovieStackProps {
 
 export default function MovieStack({ initialMovies }: MovieStackProps) {
   const [movies] = useState(initialMovies);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [likedMovies, setLikedMovies] = useState<Movie[]>([]);
-  const [dislikedMovies, setDislikedMovies] = useState<Movie[]>([]);
+  const [ratings, setRatings] = useState<Ratings>({});
+  const [exiting, setExiting] = useState<Direction | null>(null);
   const [mockUsers, setMockUsers] = useState<User[]>([]);
 
     useEffect(() => {
     setMockUsers(generateMockUserPreferences(initialMovies));
     }, [initialMovies]);
 
-  const handleSwipe = (direction: 'left' | 'right') => {
-    const currentMovie = movies[currentIndex];
-    
-    if (direction === 'right') {
-      setLikedMovies([...likedMovies, currentMovie]);
-    } else {
-      setDislikedMovies([...dislikedMovies, currentMovie]);
-    }
-    
-    setCurrentIndex(currentIndex + 1);
-  };
+  const currentIndex = Object.keys(ratings).length;
+  const likedMovies = movies.filter(movie => ratings[movie.id] === 'right');
+  const passedCount = currentIndex - likedMovies.length;
 
-  const handleButtonClick = (direction: 'left' | 'right') => {
-    handleSwipe(direction);
+  const handleSwipe = (direction: Direction) => {
+    // Ignore input while a card is leaving, so one swipe is never counted twice.
+    if (exiting) return;
+    const { id } = movies[currentIndex];
+    setExiting(direction);
+    setTimeout(() => {
+      setRatings(current => rate(current, id, direction));
+      setExiting(null);
+    }, 200);
   };
 
   // Calculate visible cards (current + next 2)
@@ -61,7 +59,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
           </div>
           <div className="w-px bg-white/20"></div>
           <div>
-            <p className="text-5xl font-bold text-red-400 mb-2">{dislikedMovies.length}</p>
+            <p className="text-5xl font-bold text-red-400 mb-2">{passedCount}</p>
             <p className="text-lg text-gray-300">👎 Passed</p>
           </div>
         </div>
@@ -105,9 +103,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
 
       <button
         onClick={() => {
-          setCurrentIndex(0);
-          setLikedMovies([]);
-          setDislikedMovies([]);
+          setRatings({});
           setMockUsers(generateMockUserPreferences(initialMovies));
         }}
         className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-10 py-4 rounded-full font-bold text-xl transition-all transform hover:scale-110 shadow-2xl"
@@ -126,8 +122,9 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
             <MovieCard
                 key={movie.id}
                 movie={movie}
-                onSwipe={index === 0 ? handleSwipe : () => {}}
+                onSwipe={handleSwipe}
                 isTopCard={index === 0}
+                exiting={index === 0 ? exiting : null}
                 style={{
                     zIndex: visibleMovies.length - index,
                     transform: `scale(${1 - index * 0.05}) translateY(${index * 10}px)`,
@@ -139,13 +136,13 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
       {/* Action Buttons */}
       <div className="flex gap-6">
         <button
-          onClick={() => handleButtonClick('left')}
+          onClick={() => handleSwipe('left')}
           className="bg-red-500 hover:bg-red-600 text-white p-6 rounded-full shadow-lg transition transform hover:scale-110"
         >
           <X size={32} />
         </button>
         <button
-          onClick={() => handleButtonClick('right')}
+          onClick={() => handleSwipe('right')}
           className="bg-green-500 hover:bg-green-600 text-white p-6 rounded-full shadow-lg transition transform hover:scale-110"
         >
           <Heart size={32} />
@@ -159,7 +156,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
         </p>
         <div className="flex gap-6 mt-2">
           <span className="text-green-400">❤️ {likedMovies.length}</span>
-          <span className="text-red-400">👎 {dislikedMovies.length}</span>
+          <span className="text-red-400">👎 {passedCount}</span>
         </div>
       </div>
     </div>

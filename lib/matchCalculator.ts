@@ -1,5 +1,15 @@
 import { Movie } from './tmdb';
 
+export type Direction = 'left' | 'right';
+
+/** Movie id to swipe direction: right is a like, left is a pass. */
+export type Ratings = Record<string, Direction>;
+
+/** Adds a rating. The first swipe on a movie wins, so a repeated swipe changes nothing. */
+export function rate(ratings: Ratings, movieId: number, direction: Direction): Ratings {
+  return movieId in ratings ? ratings : { ...ratings, [movieId]: direction };
+}
+
 export interface User {
   id: string;
   name: string;
