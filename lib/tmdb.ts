@@ -21,7 +21,7 @@ export interface TMDBResponse {
 async function fetchPopularPage(page: number): Promise<Movie[]> {
   const response = await fetch(
     `${BASE_URL}/movie/popular?api_key=${API_KEY}&page=${page}`,
-    { next: { revalidate: 3600 } }
+    { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) }
   );
 
   if (!response.ok) {
