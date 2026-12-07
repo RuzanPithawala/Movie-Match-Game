@@ -111,7 +111,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, exiting, style }:
                   ⭐ {movie.vote_average.toFixed(1)}
                 </span>
                 <span className="text-gray-500">
-                  {new Date(movie.release_date).getFullYear()}
+                  {movie.release_date?.slice(0, 4)}
                 </span>
               </div>
               <p className="text-gray-600 text-sm line-clamp-2">
