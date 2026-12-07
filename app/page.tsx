@@ -31,6 +31,10 @@ export default async function Home() {
             </p>
           )}
         </div>
+
+        <footer className="mt-12 text-center text-sm text-gray-400">
+          This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </footer>
       </div>
     </main>
   );
