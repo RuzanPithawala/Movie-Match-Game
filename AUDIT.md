@@ -17,7 +17,7 @@ Audited on 2026-12-06 at commit `bd26b82`. Line numbers refer to that commit. Ev
 
 | # | File:line | Issue | Severity | Proposed fix | Status |
 |---|---|---|---|---|---|
-| 1 | `app/globals.css:1-3` | The file uses Tailwind v3 directives, but v4 is installed. The theme and base styles are never loaded, so classes such as `bg-red-500`, `text-5xl` and `rounded-2xl` are not generated. The live site is almost unstyled. | High | Replace the three lines with `@import "tailwindcss";`. | Open |
+| 1 | `app/globals.css:1-3` | The file uses Tailwind v3 directives, but v4 is installed. The theme and base styles are never loaded, so classes such as `bg-red-500`, `text-5xl` and `rounded-2xl` are not generated. The live site is almost unstyled. | High | Replace the three lines with `@import "tailwindcss";`. | Fixed |
 | 2 | `package.json:14` | `next` 15.5.9 has 35 known advisories, 3 of them critical (remote code execution). Not all apply: this app has no middleware, server actions or `next/image`. | High | Upgrade to 15.5.29 (same minor version), with `eslint-config-next` to match. | Open |
 | 3 | `lib/tmdb.ts:33-36`, `components/MovieStack.tsx:43` | A failed TMDB request returns an empty list, which renders "All Done! You've rated all the movies". | High | Show an error with a retry link when there are no movies. | Fixed |
 | 4 | `app/page.tsx:4-5` | The page is prerendered at build time. The movie list is frozen until the next deploy, and a TMDB failure during a build would be deployed as the finished-game screen from finding 3. | High | Render per request and cache the TMDB response for an hour. | Fixed |
