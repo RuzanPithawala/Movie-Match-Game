@@ -1,29 +1,21 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { getPopularMovies } from './tmdb';
 
-/** Stands in for TMDB: each page lists the given movie ids, or fails with a status code. */
-function stubTmdb(pages: Record<string, number[] | number>) {
-  vi.stubGlobal('fetch', async (url: string) => {
-    const page = pages[new URL(url).searchParams.get('page')!];
-    return typeof page === 'number'
-      ? new Response('{}', { status: page })
-      : Response.json({ results: page.map(id => ({ id })) });
-  });
-}
-
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-test('combines three pages and drops movies listed on more than one', async () => {
-  stubTmdb({ 1: [1, 2], 2: [2, 3], 3: [4] });
-  expect((await getPopularMovies()).map(movie => movie.id)).toEqual([1, 2, 3, 4]);
+test('loads one page of movies', async () => {
+  const fetch = vi.fn(async () => Response.json({ results: [{ id: 1 }, { id: 2 }] }));
+  vi.stubGlobal('fetch', fetch);
+  expect((await getPopularMovies()).map(movie => movie.id)).toEqual([1, 2]);
+  expect(fetch).toHaveBeenCalledOnce();
 });
 
-test('returns no movies when TMDB rejects a request', async () => {
+test('returns no movies when TMDB rejects the request', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-  stubTmdb({ 1: [1], 2: 401, 3: [3] });
+  vi.stubGlobal('fetch', async () => new Response('{}', { status: 401 }));
   expect(await getPopularMovies()).toEqual([]);
   expect(log).toHaveBeenCalledOnce();
 });

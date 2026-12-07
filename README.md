@@ -9,7 +9,7 @@ Swipe through popular movies from TMDB, then see a demo of match scoring. Built 
 ## ✨ Features
 
 - **Swiping** - Drag the card, use the buttons, or press the left and right arrow keys
-- **Popular movies** - About 60 titles from The Movie Database (TMDB), refreshed hourly
+- **Popular movies** - 20 titles from The Movie Database (TMDB), refreshed hourly
 - **Match demo** - Scores your ratings against four made-up profiles (see below)
 - **Server-side API key** - TMDB is only called from the server, so the key never reaches the browser
 
