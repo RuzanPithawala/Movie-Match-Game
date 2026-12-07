@@ -21,11 +21,12 @@ export interface TMDBResponse {
 export async function getPopularMovies(page: number = 1): Promise<Movie[]> {
   try {
     const response = await fetch(
-      `${BASE_URL}/movie/popular?api_key=${API_KEY}&page=${page}`
+      `${BASE_URL}/movie/popular?api_key=${API_KEY}&page=${page}`,
+      { next: { revalidate: 3600 } }
     );
     
     if (!response.ok) {
-      throw new Error('Failed to fetch movies');
+      throw new Error(`TMDB responded with ${response.status}`);
     }
     
     const data: TMDBResponse = await response.json();

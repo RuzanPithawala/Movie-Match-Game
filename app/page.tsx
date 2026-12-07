@@ -1,7 +1,10 @@
+import { connection } from 'next/server';
 import { getPopularMovies } from '@/lib/tmdb';
 import MovieStack from '@/components/MovieStack';
 
 export default async function Home() {
+  // Render per request, so a TMDB failure during a build is never deployed as the page.
+  await connection();
   const movies = await getPopularMovies();
 
   return (
@@ -19,7 +22,14 @@ export default async function Home() {
 
         {/* Movie Stack */}
         <div className="flex-1 flex items-start justify-center">
-          <MovieStack initialMovies={movies} />
+          {movies.length > 0 ? (
+            <MovieStack initialMovies={movies} />
+          ) : (
+            <p role="alert" className="text-xl text-white">
+              Couldn&apos;t load movies right now.{' '}
+              <a href="" className="underline">Try again</a>
+            </p>
+          )}
         </div>
       </div>
     </main>
