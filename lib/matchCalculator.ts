@@ -14,60 +14,48 @@ export interface User {
   id: string;
   name: string;
   avatar: string;
-  likedMovies: number[];
+  ratings: Ratings;
 }
 
-// Mock users with their preferences
-export const mockUsers: User[] = [
+// Made-up profiles for the demo
+const mockUsers: Omit<User, 'ratings'>[] = [
   {
     id: '1',
     name: 'Sarah Chen',
-    avatar: '👩‍💼',
-    likedMovies: []
+    avatar: '👩‍💼'
   },
   {
     id: '2',
     name: 'Mike Johnson',
-    avatar: '👨‍💻',
-    likedMovies: []
+    avatar: '👨‍💻'
   },
   {
     id: '3',
     name: 'Alex Rivera',
-    avatar: '🧑‍🎨',
-    likedMovies: []
+    avatar: '🧑‍🎨'
   },
   {
     id: '4',
     name: 'Priya Nair',
-    avatar: '👩‍🔬',
-    likedMovies: []
+    avatar: '👩‍🔬'
   }
 ];
 
-export function calculateMatchPercentage(
-  userLikedMovies: Movie[],
-  otherUserLikedMovies: number[]
-): number {
-  if (userLikedMovies.length === 0 || otherUserLikedMovies.length === 0) {
-    return 0;
-  }
+/** Percentage of the movies both people rated on which they agree. */
+export function calculateMatchPercentage(mine: Ratings, theirs: Ratings): number {
+  const shared = Object.keys(mine).filter(id => id in theirs);
+  if (shared.length === 0) return 0;
 
-  const userMovieIds = userLikedMovies.map(m => m.id);
-  const commonMovies = userMovieIds.filter(id => otherUserLikedMovies.includes(id));
-  
-  const matchPercentage = (commonMovies.length / Math.max(userMovieIds.length, otherUserLikedMovies.length)) * 100;
-  
-  return Math.round(matchPercentage);
+  const agreed = shared.filter(id => mine[id] === theirs[id]);
+  return Math.round((agreed.length / shared.length) * 100);
 }
 
-// Generate random liked movies for mock users
+// Give each made-up profile a random like or pass for every movie
 export function generateMockUserPreferences(allMovies: Movie[]): User[] {
   return mockUsers.map(user => ({
     ...user,
-    likedMovies: allMovies
-      .filter(() => Math.random() > 0.5) // 50% chance of liking each movie
-      .map(m => m.id)
-      .slice(0, 10) // Limit to 10 liked movies per user
+    ratings: Object.fromEntries(
+      allMovies.map(movie => [movie.id, Math.random() > 0.5 ? 'right' : 'left'])
+    )
   }));
 }

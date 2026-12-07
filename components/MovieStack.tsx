@@ -41,7 +41,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
   if (currentIndex >= movies.length) {
   const userMatches = mockUsers.map(user => ({
     ...user,
-    matchPercentage: calculateMatchPercentage(likedMovies, user.likedMovies)
+    matchPercentage: calculateMatchPercentage(ratings, user.ratings)
   })).sort((a, b) => b.matchPercentage - a.matchPercentage);
 
   return (
@@ -66,40 +66,38 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
       </div>
 
       {/* Match Results */}
-      {likedMovies.length > 0 && (
-        <div className="w-full mb-8">
-          <h3 className="text-3xl font-bold mb-2 text-center">🤝 Demo Matches</h3>
-          <p className="text-gray-300 mb-6 text-center">
-            These profiles are made up and their likes are random, so the percentages don&apos;t mean anything yet.
-          </p>
-          <div className="space-y-4">
-            {userMatches.map(user => (
-              <div 
-                key={user.id}
-                className="bg-gradient-to-r from-purple-600/20 to-blue-600/20 backdrop-blur-lg border border-white/20 p-5 rounded-2xl flex items-center justify-between hover:scale-105 transition-transform shadow-xl"
-              >
-                <div className="flex items-center gap-4">
-                  <span className="text-5xl">{user.avatar}</span>
-                  <div>
-                    <p className="font-bold text-xl text-white">{user.name}</p>
-                    <p className="text-sm text-gray-300">{user.likedMovies.length} liked movies</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className={`text-4xl font-black ${
-                    user.matchPercentage >= 70 ? 'text-green-400' :
-                    user.matchPercentage >= 40 ? 'text-yellow-400' :
-                    'text-red-400'
-                  }`}>
-                    {user.matchPercentage}%
-                  </div>
-                  <p className="text-xs text-gray-400 uppercase tracking-wider">match</p>
+      <div className="w-full mb-8">
+        <h3 className="text-3xl font-bold mb-2 text-center">🤝 Demo Matches</h3>
+        <p className="text-gray-300 mb-6 text-center">
+          These profiles are made up and their likes are random, so the percentages don&apos;t mean anything yet.
+        </p>
+        <div className="space-y-4">
+          {userMatches.map(user => (
+            <div 
+              key={user.id}
+              className="bg-gradient-to-r from-purple-600/20 to-blue-600/20 backdrop-blur-lg border border-white/20 p-5 rounded-2xl flex items-center justify-between hover:scale-105 transition-transform shadow-xl"
+            >
+              <div className="flex items-center gap-4">
+                <span className="text-5xl">{user.avatar}</span>
+                <div>
+                  <p className="font-bold text-xl text-white">{user.name}</p>
+                  <p className="text-sm text-gray-300">{Object.values(user.ratings).filter(rating => rating === 'right').length} liked movies</p>
                 </div>
               </div>
-            ))}
-          </div>
+              <div className="text-right">
+                <div className={`text-4xl font-black ${
+                  user.matchPercentage >= 70 ? 'text-green-400' :
+                  user.matchPercentage >= 40 ? 'text-yellow-400' :
+                  'text-red-400'
+                }`}>
+                  {user.matchPercentage}%
+                </div>
+                <p className="text-xs text-gray-400 uppercase tracking-wider">match</p>
+              </div>
+            </div>
+          ))}
         </div>
-      )}
+      </div>
 
       <button
         onClick={() => {
