@@ -1,13 +1,13 @@
 # 🎬 Movie Match Game
 
-A Tinder-style movie discovery app built with Next.js 15, featuring AI-powered recommendations and social matching.
+A Tinder-style movie discovery app built with Next.js 15. Swipe through popular movies from TMDB, then see a demo of match scoring.
 
 ## ✨ Features
 
 - **Swipe Interface** - Intuitive Tinder-like swipe mechanics for movie discovery
 - **Real-time Animations** - Smooth Framer Motion animations for engaging UX
-- **Match System** - Calculate compatibility with other users based on shared preferences
-- **TMDB Integration** - Live movie data from The Movie Database API
+- **Match Demo** - Scores your likes against four made-up profiles with random likes. There are no real users yet
+- **TMDB Integration** - Popular movies from The Movie Database API, refreshed hourly
 - **Responsive Design** - Beautiful UI with Tailwind CSS and glassmorphism effects
 
 ## 🚀 Tech Stack

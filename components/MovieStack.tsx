@@ -70,7 +70,10 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
       {/* Match Results */}
       {likedMovies.length > 0 && (
         <div className="w-full mb-8">
-          <h3 className="text-3xl font-bold mb-6 text-center">🤝 Your Matches</h3>
+          <h3 className="text-3xl font-bold mb-2 text-center">🤝 Demo Matches</h3>
+          <p className="text-gray-300 mb-6 text-center">
+            These profiles are made up and their likes are random, so the percentages don&apos;t mean anything yet.
+          </p>
           <div className="space-y-4">
             {userMatches.map(user => (
               <div 

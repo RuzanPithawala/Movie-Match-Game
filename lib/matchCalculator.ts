@@ -29,7 +29,7 @@ export const mockUsers: User[] = [
   },
   {
     id: '4',
-    name: 'Emma Watson',
+    name: 'Priya Nair',
     avatar: '👩‍🔬',
     likedMovies: []
   }
