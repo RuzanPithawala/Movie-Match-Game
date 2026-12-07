@@ -32,7 +32,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, exiting, style }:
   };
 
   return (
-    <div className="absolute w-full max-w-sm select-none" style={style}>
+    <div className="absolute w-full max-w-sm select-none" style={style} aria-hidden={!isTopCard}>
       {/* Static Swipe Indicators - Don't move with card */}
       {isTopCard && (
         <>
@@ -54,6 +54,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, exiting, style }:
           
           {/* LIKE Badge */}
           <motion.div
+            aria-hidden
             style={{ 
               opacity: dragOffset > 30 ? 1 : 0,
               scale: dragOffset > 30 ? 1 : 0.5
@@ -65,6 +66,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, exiting, style }:
           
           {/* NOPE Badge */}
           <motion.div
+            aria-hidden
             style={{ 
               opacity: dragOffset < -30 ? 1 : 0,
               scale: dragOffset < -30 ? 1 : 0.5

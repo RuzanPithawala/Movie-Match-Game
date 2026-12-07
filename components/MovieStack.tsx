@@ -23,10 +23,11 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
   const currentIndex = Object.keys(ratings).length;
   const likedMovies = movies.filter(movie => ratings[movie.id] === 'right');
   const passedCount = currentIndex - likedMovies.length;
+  const done = currentIndex >= movies.length;
 
   const handleSwipe = (direction: Direction) => {
     // Ignore input while a card is leaving, so one swipe is never counted twice.
-    if (exiting) return;
+    if (exiting || done) return;
     const { id } = movies[currentIndex];
     setExiting(direction);
     setTimeout(() => {
@@ -35,10 +36,21 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
     }, 200);
   };
 
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      // Leave browser shortcuts such as Alt+Left (back) alone.
+      if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowLeft') handleSwipe('left');
+      if (event.key === 'ArrowRight') handleSwipe('right');
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  });
+
   // Calculate visible cards (current + next 2)
   const visibleMovies = movies.slice(currentIndex, currentIndex + 3);
 
-  if (currentIndex >= movies.length) {
+  if (done) {
   const userMatches = mockUsers.map(user => ({
     ...user,
     matchPercentage: calculateMatchPercentage(ratings, user.ratings)
@@ -135,12 +147,14 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
       <div className="flex gap-6">
         <button
           onClick={() => handleSwipe('left')}
+          aria-label="Pass"
           className="bg-red-500 hover:bg-red-600 text-white p-6 rounded-full shadow-lg transition transform hover:scale-110"
         >
           <X size={32} />
         </button>
         <button
           onClick={() => handleSwipe('right')}
+          aria-label="Like"
           className="bg-green-500 hover:bg-green-600 text-white p-6 rounded-full shadow-lg transition transform hover:scale-110"
         >
           <Heart size={32} />

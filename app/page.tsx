@@ -16,7 +16,7 @@ export default async function Home() {
             🎬 Movie Match Game
           </h1>
           <p className="text-xl text-gray-300">
-            Swipe right to like, left to pass
+            Swipe or use the arrow keys: right to like, left to pass
           </p>
         </div>
 
