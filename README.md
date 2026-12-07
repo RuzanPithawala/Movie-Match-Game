@@ -1,46 +1,65 @@
 # 🎬 Movie Match Game
 
-A Tinder-style movie discovery app built with Next.js 15, featuring AI-powered recommendations and social matching.
+Swipe through popular movies from TMDB, then see a demo of match scoring. Built with Next.js 15.
+
+[Live site](https://movie-match-game.vercel.app)
+
+![A movie card with pass and like buttons](docs/screenshot.png)
 
 ## ✨ Features
 
-- **Swipe Interface** - Intuitive Tinder-like swipe mechanics for movie discovery
-- **Real-time Animations** - Smooth Framer Motion animations for engaging UX
-- **Match System** - Calculate compatibility with other users based on shared preferences
-- **TMDB Integration** - Live movie data from The Movie Database API
-- **Responsive Design** - Beautiful UI with Tailwind CSS and glassmorphism effects
+- **Swiping** - Drag the card, use the buttons, or press the left and right arrow keys
+- **Popular movies** - About 60 titles from The Movie Database (TMDB), refreshed hourly
+- **Match demo** - Scores your ratings against four made-up profiles (see below)
+- **Server-side API key** - TMDB is only called from the server, so the key never reaches the browser
 
-## 🚀 Tech Stack
+## 🤝 How matching works
 
-- **Next.js 15** (App Router + Turbopack)
-- **TypeScript**
-- **Framer Motion** - Animations
-- **Tailwind CSS** - Styling
-- **TMDB API** - Movie data
-- **Lucide React** - Icons
+Each swipe is stored as a like or a pass. To compare two people, the app takes the movies both have rated and returns the percentage on which they agree. A shared pass counts as much as a shared like, and movies only one person rated are ignored.
 
-## 🎯 Perfect For
+The four profiles are made up and rate every movie at random, so the percentages are only a demo of the calculation. There are no accounts or real users yet.
 
-This project demonstrates:
-- Modern Next.js development patterns
-- Server and client components
-- API integration
-- State management
-- Interactive animations
-- TypeScript best practices
+The scoring and swipe rules are in [`lib/matchCalculator.ts`](lib/matchCalculator.ts).
 
-## 📦 Installation
+## 🚀 Tech stack
+
+- **Next.js 15** (App Router, Turbopack) and **TypeScript**
+- **Tailwind CSS 4** for styling, **Framer Motion** for animation, **Lucide React** for icons
+- **Vitest** for tests, **GitHub Actions** for CI
+
+## 📦 Setup
+
+You need Node.js 22 (22.12 or later) and a free [TMDB API key](https://www.themoviedb.org/settings/api).
 
 ```bash
-# Clone the repository
-git clone [your-repo-url]
-
-# Install dependencies
+git clone https://github.com/RuzanPithawala/Movie-Match-Game.git
+cd Movie-Match-Game
 npm install
+```
 
-# Add your TMDB API key
-# Create .env.local and add:
-NEXT_PUBLIC_TMDB_API_KEY=your_api_key_here
+Create `.env.local` with your key (the v3 "API Key", not the read access token):
 
-# Run development server
+```bash
+TMDB_API_KEY=your_api_key_here
+```
+
+Start the development server and open http://localhost:3000:
+
+```bash
 npm run dev
+```
+
+## ✅ Checks
+
+CI runs these on every pull request:
+
+```bash
+npm run lint
+npx tsc --noEmit
+npm test
+npm run build
+```
+
+## Credits
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.

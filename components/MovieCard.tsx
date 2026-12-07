@@ -1,19 +1,21 @@
 'use client';
 
 import { motion, PanInfo } from 'framer-motion';
+import { Direction } from '@/lib/matchCalculator';
 import { Movie, getImageUrl } from '@/lib/tmdb';
 import { Heart, X } from 'lucide-react';
 import { useState } from 'react';
 
 interface MovieCardProps {
   movie: Movie;
-  onSwipe: (direction: 'left' | 'right') => void;
+  onSwipe: (direction: Direction) => void;
   isTopCard: boolean;
+  exiting: Direction | null;
   style?: React.CSSProperties;
 }
 
-export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCardProps) {
-  const [exitX, setExitX] = useState(0);
+export default function MovieCard({ movie, onSwipe, isTopCard, exiting, style }: MovieCardProps) {
+  const exitX = exiting === null ? 0 : exiting === 'right' ? 1000 : -1000;
   const [dragOffset, setDragOffset] = useState(0);
 
   const handleDrag = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
@@ -22,19 +24,15 @@ export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCar
 
   const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (info.offset.x > 100) {
-      // Swiped right
-      setExitX(1000);
-      setTimeout(() => onSwipe('right'), 200);
+      onSwipe('right');
     } else if (info.offset.x < -100) {
-      // Swiped left
-      setExitX(-1000);
-      setTimeout(() => onSwipe('left'), 200);
+      onSwipe('left');
     }
     setDragOffset(0);
   };
 
   return (
-    <div className="absolute w-full max-w-sm select-none" style={style}>
+    <div className="absolute w-full max-w-sm select-none" style={style} aria-hidden={!isTopCard}>
       {/* Static Swipe Indicators - Don't move with card */}
       {isTopCard && (
         <>
@@ -56,6 +54,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCar
           
           {/* LIKE Badge */}
           <motion.div
+            aria-hidden
             style={{ 
               opacity: dragOffset > 30 ? 1 : 0,
               scale: dragOffset > 30 ? 1 : 0.5
@@ -67,6 +66,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCar
           
           {/* NOPE Badge */}
           <motion.div
+            aria-hidden
             style={{ 
               opacity: dragOffset < -30 ? 1 : 0,
               scale: dragOffset < -30 ? 1 : 0.5
@@ -80,7 +80,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCar
 
       {/* Draggable Card */}
       <motion.div
-        drag
+        drag={isTopCard && !exiting}
         dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
         dragElastic={1}
         onDrag={handleDrag}
@@ -113,7 +113,7 @@ export default function MovieCard({ movie, onSwipe, isTopCard, style }: MovieCar
                   ⭐ {movie.vote_average.toFixed(1)}
                 </span>
                 <span className="text-gray-500">
-                  {new Date(movie.release_date).getFullYear()}
+                  {movie.release_date?.slice(0, 4)}
                 </span>
               </div>
               <p className="text-gray-600 text-sm line-clamp-2">
