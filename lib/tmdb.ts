@@ -32,10 +32,10 @@ async function fetchPopularPage(page: number): Promise<Movie[]> {
   return data.results;
 }
 
-/** The first three pages (about 60 movies), or an empty list if TMDB fails. */
+/** The first page (20 movies), or an empty list if TMDB fails. */
 export async function getPopularMovies(): Promise<Movie[]> {
   try {
-    const pages = await Promise.all([1, 2, 3].map(fetchPopularPage));
+    const pages = await Promise.all([1].map(fetchPopularPage));
     // The ranking can shift between requests, so a movie can appear on two pages.
     return [...new Map(pages.flat().map(movie => [movie.id, movie])).values()];
   } catch (error) {

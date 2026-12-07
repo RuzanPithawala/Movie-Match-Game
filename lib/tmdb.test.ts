@@ -16,14 +16,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test('combines three pages and drops movies listed on more than one', async () => {
+test('loads only the first page', async () => {
   stubTmdb({ 1: [1, 2], 2: [2, 3], 3: [4] });
-  expect((await getPopularMovies()).map(movie => movie.id)).toEqual([1, 2, 3, 4]);
+  expect((await getPopularMovies()).map(movie => movie.id)).toEqual([1, 2]);
 });
 
 test('returns no movies when TMDB rejects a request', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-  stubTmdb({ 1: [1], 2: 401, 3: [3] });
+  stubTmdb({ 1: 401 });
   expect(await getPopularMovies()).toEqual([]);
   expect(log).toHaveBeenCalledOnce();
 });
