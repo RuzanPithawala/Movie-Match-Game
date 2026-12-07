@@ -115,7 +115,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
 }
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center w-full">
       {/* Card Stack */}
       <div className="relative w-full max-w-sm h-[550px] mb-12">
         {visibleMovies.map((movie, index) => (
