@@ -14,6 +14,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
   const [movies] = useState(initialMovies);
   const [ratings, setRatings] = useState<Ratings>({});
   const [exiting, setExiting] = useState<Direction | null>(null);
+  const [finished, setFinished] = useState(false);
   const [mockUsers, setMockUsers] = useState<User[]>([]);
 
     useEffect(() => {
@@ -23,7 +24,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
   const currentIndex = Object.keys(ratings).length;
   const likedMovies = movies.filter(movie => ratings[movie.id] === 'right');
   const passedCount = currentIndex - likedMovies.length;
-  const done = currentIndex >= movies.length;
+  const done = finished || currentIndex >= movies.length;
 
   const handleSwipe = (direction: Direction) => {
     // Ignore input while a card is leaving, so one swipe is never counted twice.
@@ -59,7 +60,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
   return (
     <div className="flex flex-col items-center justify-start w-full max-w-2xl text-white px-4">
       <h2 className="text-5xl font-bold mb-3">🎉 All Done!</h2>
-      <p className="text-xl mb-8 text-gray-300">You&apos;ve rated all the movies</p>
+      <p className="text-xl mb-8 text-gray-300">Movies rated: {currentIndex}</p>
       
       {/* Your Stats */}
       <div className="bg-gradient-to-br from-purple-600/30 to-blue-600/30 backdrop-blur-lg border border-white/20 p-8 rounded-2xl mb-8 w-full shadow-2xl">
@@ -114,6 +115,7 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
       <button
         onClick={() => {
           setRatings({});
+          setFinished(false);
           setMockUsers(generateMockUserPreferences(initialMovies));
         }}
         className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 px-10 py-4 rounded-full font-bold text-xl transition-all transform hover:scale-110 shadow-2xl"
@@ -171,6 +173,12 @@ export default function MovieStack({ initialMovies }: MovieStackProps) {
           <span className="text-red-400">👎 {passedCount}</span>
         </div>
       </div>
+
+      {currentIndex > 0 && (
+        <button onClick={() => setFinished(true)} className="mt-4 text-white underline">
+          See results
+        </button>
+      )}
     </div>
   );
 }

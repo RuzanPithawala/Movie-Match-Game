@@ -34,7 +34,7 @@ Audited on 2026-12-06 at commit `bd26b82`. Line numbers refer to that commit. Ev
 | 15 | repo | No tests and no CI. | Medium | Vitest for scoring and swipe state; GitHub Actions for lint, types, tests and build. | Open |
 | 16 | `package-lock.json` | Eleven more transitive packages have advisories. Most are build or lint tools, not code that runs in production. | Medium | `npm audit fix` (no major upgrades). | Fixed, except `postcss` inside Next.js, which needs Next 16 |
 | 17 | `lib/matchCalculator.ts:32` | A mock user has the name of a real actress, Emma Watson. | Low | Rename. | Fixed |
-| 18 | `lib/tmdb.ts:21-25` | Only the first page of popular movies (20) is ever loaded. | Low | Load more pages. | Open |
+| 18 | `lib/tmdb.ts:21-25` | Only the first page of popular movies (20) is ever loaded. | Low | Load more pages. | Fixed |
 | 19 | `app/layout.tsx:15-18` | The tab title is "Create Next App" and the description is the template's. | Low | Set real metadata. | Open |
 | 20 | `README.md:34-46` | The clone line is `[your-repo-url]`, the code block is never closed, and there is no screenshot. | Low | Fix all three. | Open |
 | 21 | `app/`, `README.md` | TMDB's API terms ask for an attribution notice. There is none in the app. | Low | Add the notice to a footer. | Open |
