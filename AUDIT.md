@@ -31,7 +31,7 @@ Audited on 2026-12-06 at commit `bd26b82`. Line numbers refer to that commit. Ev
 | 12 | `lib/tmdb.ts:40` | Movies without a poster use `/placeholder-movie.png`, which is not in `public/`, so they show a broken image. | Medium | Add a placeholder image. | Fixed |
 | 13 | `components/MovieCard.tsx:116` | The release year is parsed as UTC and read in local time. A movie released on 1 January shows the previous year in US time zones, and the server and browser can disagree (hydration mismatch). A missing date shows `NaN`. | Medium | Use the first four characters of `release_date`. | Fixed |
 | 14 | `components/MovieStack.tsx:138-149` | The like and pass buttons contain only an icon and have no accessible name. There is no keyboard shortcut for swiping. | Medium | Add `aria-label`s and left/right arrow keys. | Fixed |
-| 15 | repo | No tests and no CI. | Medium | Vitest for scoring and swipe state; GitHub Actions for lint, types, tests and build. | Open |
+| 15 | repo | No tests and no CI. | Medium | Vitest for scoring and swipe state; GitHub Actions for lint, types, tests and build. | Fixed |
 | 16 | `package-lock.json` | Eleven more transitive packages have advisories. Most are build or lint tools, not code that runs in production. | Medium | `npm audit fix` (no major upgrades). | Fixed, except `postcss` inside Next.js, which needs Next 16 |
 | 17 | `lib/matchCalculator.ts:32` | A mock user has the name of a real actress, Emma Watson. | Low | Rename. | Fixed |
 | 18 | `lib/tmdb.ts:21-25` | Only the first page of popular movies (20) is ever loaded. | Low | Load more pages. | Fixed |
