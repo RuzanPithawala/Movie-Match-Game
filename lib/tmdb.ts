@@ -38,6 +38,6 @@ export async function getPopularMovies(page: number = 1): Promise<Movie[]> {
 }
 
 export function getImageUrl(path: string | null, size: string = 'w500'): string {
-  if (!path) return '/placeholder-movie.png';
+  if (!path) return '/placeholder-movie.svg';
   return `https://image.tmdb.org/t/p/${size}${path}`;
 }
