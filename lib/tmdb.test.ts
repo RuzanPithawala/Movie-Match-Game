@@ -1,21 +1,29 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { getPopularMovies } from './tmdb';
 
+/** Stands in for TMDB: each page lists the given movie ids, or fails with a status code. */
+function stubTmdb(pages: Record<string, number[] | number>) {
+  vi.stubGlobal('fetch', async (url: string) => {
+    const page = pages[new URL(url).searchParams.get('page')!];
+    return typeof page === 'number'
+      ? new Response('{}', { status: page })
+      : Response.json({ results: page.map(id => ({ id })) });
+  });
+}
+
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-test('loads one page of movies', async () => {
-  const fetch = vi.fn(async () => Response.json({ results: [{ id: 1 }, { id: 2 }] }));
-  vi.stubGlobal('fetch', fetch);
+test('loads only the first page', async () => {
+  stubTmdb({ 1: [1, 2], 2: [2, 3], 3: [4] });
   expect((await getPopularMovies()).map(movie => movie.id)).toEqual([1, 2]);
-  expect(fetch).toHaveBeenCalledOnce();
 });
 
-test('returns no movies when TMDB rejects the request', async () => {
+test('returns no movies when TMDB rejects a request', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
-  vi.stubGlobal('fetch', async () => new Response('{}', { status: 401 }));
+  stubTmdb({ 1: 401 });
   expect(await getPopularMovies()).toEqual([]);
   expect(log).toHaveBeenCalledOnce();
 });

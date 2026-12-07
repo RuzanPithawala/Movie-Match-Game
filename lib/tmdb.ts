@@ -18,20 +18,26 @@ export interface TMDBResponse {
   total_pages: number;
 }
 
-/** The first page of popular movies (20), or an empty list if TMDB fails. */
+async function fetchPopularPage(page: number): Promise<Movie[]> {
+  const response = await fetch(
+    `${BASE_URL}/movie/popular?api_key=${API_KEY}&page=${page}`,
+    { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) }
+  );
+
+  if (!response.ok) {
+    throw new Error(`TMDB responded with ${response.status}`);
+  }
+
+  const data: TMDBResponse = await response.json();
+  return data.results;
+}
+
+/** The first page (20 movies), or an empty list if TMDB fails. */
 export async function getPopularMovies(): Promise<Movie[]> {
   try {
-    const response = await fetch(
-      `${BASE_URL}/movie/popular?api_key=${API_KEY}`,
-      { next: { revalidate: 3600 }, signal: AbortSignal.timeout(5000) }
-    );
-
-    if (!response.ok) {
-      throw new Error(`TMDB responded with ${response.status}`);
-    }
-
-    const data: TMDBResponse = await response.json();
-    return data.results;
+    const pages = await Promise.all([1].map(fetchPopularPage));
+    // The ranking can shift between requests, so a movie can appear on two pages.
+    return [...new Map(pages.flat().map(movie => [movie.id, movie])).values()];
   } catch (error) {
     console.error('Error fetching movies:', error);
     return [];
